@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: ai-customer-service
+  # Redis配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:  # 如果没有密码就留空
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+      force-request: true
+      force-response: true
+
+# DeepSeek 配置
+deepseek:
+  api-key: "sk-852316ad860348b7843467cb0fd4c735"
+  base-url: https://api.deepseek.com/v1
+  model: deepseek-chat
+  temperature: 0.7
+
+logging:
+  level:
+    com.example: DEBUG
+    org.springframework.web: INFO

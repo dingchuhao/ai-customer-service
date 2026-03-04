@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>🤖 企业级智能客服平台</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        h1 {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 50px;
+            opacity: 0.9;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            color: #333;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .card h2 {
+            margin-top: 0;
+            color: #4CAF50;
+            font-size: 1.8em;
+        }
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            margin: 10px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        .feature-list li:before {
+            content: "✓";
+            color: #4CAF50;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: rgba(255,255,255,0.8);
+        }
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .tech-item {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body>
+    <h1>🤖 企业级智能客服平台</h1>
+    <div class="subtitle">
+        基于Spring Boot + LangChain4j + DeepSeek 构建的AI智能客服系统
+    </div>
+    
+    <div class="tech-stack">
+        <span class="tech-item">Spring Boot 3.x</span>
+        <span class="tech-item">LangChain4j</span>
+        <span class="tech-item">DeepSeek</span>
+        <span class="tech-item">Redis</span>
+        <span class="tech-item">Docker</span>
+    </div>
+    
+    <div class="grid">
+        <!-- 基础对话 -->
+        <a href="/chat.html" class="card">
+            <h2>💬 基础对话</h2>
+            <p>多轮对话演示，展示AI的基础对话能力和上下文记忆</p>
+            <div>
+                <span class="badge">已完成</span>
+                <span class="badge">Day1-2</span>
+            </div>
+            <ul class="feature-list">
+                <li>多轮对话记忆</li>
+                <li>会话管理</li>
+                <li>Redis存储</li>
+            </ul>
+        </a>
+        
+        <!-- RAG知识库 -->
+        <a href="/rag-test.html" class="card">
+            <h2>📚 RAG知识库</h2>
+            <p>基于文档的知识库问答，支持上传文档进行问答</p>
+            <div>
+                <span class="badge">已完成</span>
+                <span class="badge">Day3-4</span>
+            </div>
+            <ul class="feature-list">
+                <li>文档上传 (TXT/PDF)</li>
+                <li>语义检索</li>
+                <li>向量化存储</li>
+            </ul>
+        </a>
+        
+        <!-- Agent工具调用 -->
+        <a href="/agent-test.html" class="card">
+            <h2>🛠️ Agent工具调用</h2>
+            <p>智能体自主调用工具，完成复杂任务</p>
+            <div>
+                <span class="badge">已完成</span>
+                <span class="badge">Day5-6</span>
+            </div>
+            <ul class="feature-list">
+                <li>计算器工具</li>
+                <li>天气查询</li>
+                <li>工单创建</li>
+            </ul>
+        </a>
+        
+        <!-- Agent增强版 -->
+        <a href="/agent-enhanced.html" class="card">
+            <h2>🚀 Agent增强版</h2>
+            <p>带记忆和任务规划的高级智能体</p>
+            <div>
+                <span class="badge">已完成</span>
+                <span class="badge">Day7-8</span>
+            </div>
+            <ul class="feature-list">
+                <li>用户偏好记忆</li>
+                <li>任务规划分解</li>
+                <li>情绪识别</li>
+            </ul>
+        </a>
+        
+        <!-- 监控面板 -->
+        <a href="/monitor.html" class="card">
+            <h2>📊 监控面板</h2>
+            <p>系统运行状态监控和统计</p>
+            <div>
+                <span class="badge">已完成</span>
+                <span class="badge">Day9-10</span>
+            </div>
+            <ul class="feature-list">
+                <li>工具调用统计</li>
+                <li>会话监控</li>
+                <li>错误日志</li>
+            </ul>
+        </a>
+        
+        <!-- 项目文档 -->
+        <a href="#" onclick="alert('文档正在准备中...')" class="card">
+            <h2>📖 项目文档</h2>
+            <p>项目架构、API文档、部署说明</p>
+            <div>
+                <span class="badge">准备中</span>
+            </div>
+            <ul class="feature-list">
+                <li>架构设计</li>
+                <li>API文档</li>
+                <li>部署指南</li>
+            </ul>
+        </a>
+    </div>
+    
+    <div class="footer">
+        <p>👨‍💻 6年Java经验 + 12周AI学习 | 完整项目作品</p>
+        <p style="font-size: 0.9em; margin-top: 20px;">
+            技术栈: Java 17 · Spring Boot · LangChain4j · DeepSeek · Redis · Docker
+        </p>
+    </div>
+</body>
+</html>

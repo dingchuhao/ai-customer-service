@@ -1,0 +1,4 @@
+Spring Boot 是一个用于构建微服务的Java框架。
+它提供了自动配置、嵌入式服务器等功能。
+RAG是Retrieval-Augmented Generation的缩写，意为检索增强生成。
+LangChain4j是Java版本的LangChain，用于构建AI应用。

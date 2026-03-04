@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>🚀 Agent增强版测试</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial; max-width: 1400px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; }
+        h2 { color: #333; }
+        .container { display: flex; gap: 20px; }
+        .main { flex: 3; }
+        .sidebar { flex: 1; }
+        .chat-box { 
+            border: 1px solid #ddd; 
+            height: 500px; 
+            overflow-y: auto; 
+            padding: 15px; 
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .message { margin: 10px 0; padding: 10px; border-radius: 8px; position: relative; }
+        .user { 
+            background-color: #e3f2fd; 
+            text-align: right; 
+            margin-left: 20%;
+            border-bottom-right-radius: 2px;
+        }
+        .assistant { 
+            background-color: #f1f8e9; 
+            margin-right: 20%;
+            border-bottom-left-radius: 2px;
+        }
+        .tool-call { 
+            background-color: #fff3e0; 
+            font-family: monospace;
+            margin: 5px 20%;
+            font-size: 0.9em;
+            border-left: 3px solid #ff9800;
+        }
+        .system { 
+            background-color: #eeeeee; 
+            font-style: italic; 
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .timestamp { font-size: 0.7em; color: #999; float: right; }
+        .user-info { font-size: 0.8em; color: #666; margin-bottom: 2px; }
+        
+        .input-area { 
+            display: flex; 
+            gap: 10px; 
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input[type=text] { 
+            flex: 1; 
+            padding: 12px; 
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button { 
+            padding: 12px 24px; 
+            background-color: #4CAF50; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background-color: #45a049; }
+        
+        .card {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .preference-item {
+            background-color: #e8f5e9;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .example-btn {
+            background-color: #e0e0e0;
+            color: #333;
+            padding: 8px 12px;
+            margin: 3px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            background-color: #e0e0e0;
+        }
+        .badge.success { background-color: #c8e6c9; color: #2e7d32; }
+        .badge.warning { background-color: #fff3e0; color: #ef6c00; }
+    </style>
+</head>
+<body>
+    <h2>🚀 Agent增强版测试 - 带记忆和任务规划</h2>
+    
+    <div class="container">
+        <div class="main">
+            <div class="chat-box" id="chatBox"></div>
+            
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="输入你的问题..." 
+                       onkeypress="if(event.keyCode==13) sendMessage()">
+                <button onclick="sendMessage()">发送</button>
+                <button onclick="newSession()">新会话</button>
+            </div>
+            
+            <div style="margin-top: 10px; display: flex; gap: 20px;">
+                <span id="sessionInfo" style="color: #666; font-size: 0.9em;"></span>
+                <span id="userInfo" style="color: #666; font-size: 0.9em;"></span>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="card">
+                <h3>👤 用户信息</h3>
+                <div>
+                    <label>用户ID：</label>
+                    <input type="text" id="userId" value="user1" style="width: 100px;">
+                </div>
+                <div style="margin-top: 10px;">
+                    <label>用户名称：</label>
+                    <input type="text" id="userName" value="张三" style="width: 100px;">
+                </div>
+                <div style="margin-top: 10px;">
+                    <span class="badge success" id="sentimentBadge">情绪: 中性</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📝 测试示例</h3>
+                <div>
+                    <button class="example-btn" onclick="useExample('计算 123 * 456')">简单计算</button>
+                    <button class="example-btn" onclick="useExample('北京天气怎么样？')">天气查询</button>
+                    <button class="example-btn" onclick="useExample('帮我创建工单：账号无法登录 | 张三 | 高')">创建工单</button>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="example-btn" onclick="useExample('先查北京天气，再计算 2^10')">组合任务1</button>
+                    <button class="example-btn" onclick="useExample('上海天气怎么样？顺便帮我算一下 15*23')">组合任务2</button>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="example-btn" onclick="useExample('我喜欢喝咖啡')">记录偏好</button>
+                    <button class="example-btn" onclick="useExample('我叫王五，记住我的名字')">记住名字</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>❤️ 用户偏好</h3>
+                <div id="preferences">
+                    <p>暂无记录</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📊 本次会话</h3>
+                <div class="stats-item">
+                    <span>消息数：</span>
+                    <span id="messageCount">0</span>
+                </div>
+                <div class="stats-item">
+                    <span>工具调用：</span>
+                    <span id="toolCount">0</span>
+                </div>
+                <div class="stats-item">
+                    <span>任务计划：</span>
+                    <span id="planSteps">0步</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = '';
+        let toolCallCount = 0;
+        let messageCount = 0;
+        
+        function addMessage(role, content, isToolCall = false) {
+            const chatBox = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${role}`;
+            
+            const time = new Date().toLocaleTimeString();
+            
+            if (isToolCall) {
+                msgDiv.classList.add('tool-call');
+                msgDiv.innerHTML = `<strong>🔧 调用工具</strong><br>${content}<span class="timestamp">${time}</span>`;
+                toolCallCount++;
+                document.getElementById('toolCount').textContent = toolCallCount;
+            } else {
+                const userName = role === 'user' ? 
+                    (document.getElementById('userName').value || '用户') : 'AI';
+                const prefix = role === 'user' ? '👤 ' + userName : '🤖 AI';
+                msgDiv.innerHTML = `<div class="user-info">${prefix}</div>${content}<span class="timestamp">${time}</span>`;
+                
+                if (role === 'user') {
+                    messageCount++;
+                    document.getElementById('messageCount').textContent = messageCount;
+                }
+            }
+            
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        function addSystemMessage(content) {
+            const chatBox = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message system';
+            msgDiv.innerHTML = `📢 ${content}`;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const userId = document.getElementById('userId').value || 'anonymous';
+            const userName = document.getElementById('userName').value || '用户';
+            
+            addMessage('user', message);
+            input.value = '';
+            
+            // 显示加载状态
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message system';
+            loadingDiv.id = 'loading';
+            loadingDiv.innerHTML = '<span class="loading"></span> AI正在思考...';
+            document.getElementById('chatBox').appendChild(loadingDiv);
+            
+            try {
+                const response = await fetch('/api/agent/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        sessionId: currentSessionId,
+                        userId: userId,
+                        userName: userName,
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // 移除加载提示
+                document.getElementById('loading')?.remove();
+                
+                if (data.success) {
+                    currentSessionId = data.sessionId;
+                    document.getElementById('sessionInfo').innerText = 
+                        `会话ID: ${currentSessionId.substring(0, 8)}...`;
+                    document.getElementById('userInfo').innerText = 
+                        `用户: ${userName} (${userId})`;
+                    
+                    addMessage('assistant', data.answer);
+                } else {
+                    addSystemMessage('错误: ' + data.message);
+                }
+                
+            } catch (error) {
+                document.getElementById('loading')?.remove();
+                addSystemMessage('请求失败: ' + error);
+            }
+        }
+        
+        function newSession() {
+            currentSessionId = '';
+            document.getElementById('chatBox').innerHTML = '';
+            document.getElementById('sessionInfo').innerText = '';
+            toolCallCount = 0;
+            messageCount = 0;
+            document.getElementById('toolCount').textContent = '0';
+            document.getElementById('messageCount').textContent = '0';
+            document.getElementById('planSteps').textContent = '0步';
+            loadUserPreferences();
+            addSystemMessage('新会话已创建');
+        }
+        
+        function useExample(example) {
+            document.getElementById('messageInput').value = example;
+            sendMessage();
+        }
+        
+        async function loadUserPreferences() {
+            const userId = document.getElementById('userId').value;
+            // 这里可以添加获取用户偏好的API
+            const prefsDiv = document.getElementById('preferences');
+            
+            // 模拟显示一些偏好
+            prefsDiv.innerHTML = `
+                <div class="preference-item">❤️ 喜欢喝咖啡</div>
+                <div class="preference-item">📝 偏好简洁回答</div>
+            `;
+        }
+        
+        // 初始加载
+        newSession();
+        loadUserPreferences();
+    </script>
+</body>
+</html>

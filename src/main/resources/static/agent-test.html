@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>🤖 Agent智能体测试</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial; max-width: 1200px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; }
+        h2 { color: #333; }
+        .container { display: flex; gap: 20px; }
+        .left { flex: 2; }
+        .right { flex: 1; }
+        .chat-box { 
+            border: 1px solid #ddd; 
+            height: 500px; 
+            overflow-y: auto; 
+            padding: 15px; 
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .message { margin: 10px 0; padding: 10px; border-radius: 8px; }
+        .user { 
+            background-color: #e3f2fd; 
+            text-align: right; 
+            margin-left: 20%;
+            border-bottom-right-radius: 2px;
+        }
+        .assistant { 
+            background-color: #f1f8e9; 
+            margin-right: 20%;
+            border-bottom-left-radius: 2px;
+        }
+        .tool-call { 
+            background-color: #fff3e0; 
+            font-family: monospace;
+            margin: 5px 20%;
+            font-size: 0.9em;
+            border-left: 3px solid #ff9800;
+        }
+        .system { 
+            background-color: #eeeeee; 
+            font-style: italic; 
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .timestamp { font-size: 0.7em; color: #999; float: right; }
+        .input-area { 
+            display: flex; 
+            gap: 10px; 
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input[type=text] { 
+            flex: 1; 
+            padding: 12px; 
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button { 
+            padding: 12px 24px; 
+            background-color: #4CAF50; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background-color: #45a049; }
+        button.secondary { background-color: #757575; }
+        button.secondary:hover { background-color: #616161; }
+        
+        .tool-panel {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .tool-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border-left: 3px solid #4CAF50;
+        }
+        .tool-name { font-weight: bold; color: #2e7d32; }
+        .tool-desc { color: #666; font-size: 0.9em; }
+        .example-btn {
+            background-color: #e0e0e0;
+            color: #333;
+            padding: 8px 12px;
+            margin: 3px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .example-btn:hover { background-color: #d0d0d0; }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <h2>🤖 Agent智能体测试</h2>
+    
+    <div class="container">
+        <div class="left">
+            <div class="chat-box" id="chatBox"></div>
+            
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="输入你的问题..." 
+                       onkeypress="if(event.keyCode==13) sendMessage()">
+                <button onclick="sendMessage()">发送</button>
+                <button class="secondary" onclick="newSession()">新会话</button>
+            </div>
+            
+            <div style="margin-top: 10px;">
+                <span id="sessionId" style="color: #999; font-size: 0.8em;"></span>
+            </div>
+        </div>
+        
+        <div class="right">
+            <div class="tool-panel">
+                <h3>🛠️ 可用工具</h3>
+                <div class="tool-item">
+                    <div class="tool-name">计算器</div>
+                    <div class="tool-desc">数学计算，例如：123 * 456</div>
+                </div>
+                <div class="tool-item">
+                    <div class="tool-name">天气查询</div>
+                    <div class="tool-desc">查询城市天气，例如：北京</div>
+                </div>
+                <div class="tool-item">
+                    <div class="tool-name">工单创建</div>
+                    <div class="tool-desc">创建客服工单，格式：问题 | 姓名 | 优先级</div>
+                </div>
+            </div>
+            
+            <div class="tool-panel">
+                <h3>📝 测试示例</h3>
+                <button class="example-btn" onclick="useExample('计算 123 * 456')">计算 123*456</button>
+                <button class="example-btn" onclick="useExample('北京天气怎么样？')">北京天气</button>
+                <button class="example-btn" onclick="useExample('创建工单：无法登录系统 | 张三 | 高')">创建工单</button>
+                <button class="example-btn" onclick="useExample('帮我计算 2^10，然后查询上海天气')">组合任务</button>
+                <button class="example-btn" onclick="useExample('我要投诉，客服态度不好 | 李四 | 紧急')">紧急投诉</button>
+            </div>
+            
+            <div class="tool-panel">
+                <h3>📊 工具调用记录</h3>
+                <div id="toolLog" style="max-height: 200px; overflow-y: auto; font-size: 0.9em;">
+                    暂无记录
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = '';
+        let toolCallCount = 0;
+        
+        function addMessage(role, content, isToolCall = false) {
+            const chatBox = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${role}`;
+            
+            const time = new Date().toLocaleTimeString();
+            
+            if (isToolCall) {
+                msgDiv.classList.add('tool-call');
+                msgDiv.innerHTML = `<strong>🔧 调用工具</strong><br>${content}<span class="timestamp">${time}</span>`;
+                toolCallCount++;
+                
+                // 更新工具调用日志
+                const logDiv = document.getElementById('toolLog');
+                if (logDiv.innerHTML === '暂无记录') {
+                    logDiv.innerHTML = '';
+                }
+                logDiv.innerHTML = `<div>🔨 ${content} - ${time}</div>` + logDiv.innerHTML;
+                
+            } else {
+                const prefix = role === 'user' ? '👤 你' : '🤖 AI';
+                msgDiv.innerHTML = `<strong>${prefix}</strong><br>${content}<span class="timestamp">${time}</span>`;
+            }
+            
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        function addSystemMessage(content) {
+            const chatBox = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message system';
+            msgDiv.innerHTML = `📢 ${content}`;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage('user', message);
+            input.value = '';
+            
+            // 显示加载状态
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message system';
+            loadingDiv.id = 'loading';
+            loadingDiv.innerHTML = '<span class="loading"></span> AI正在思考...';
+            document.getElementById('chatBox').appendChild(loadingDiv);
+            
+            try {
+                const response = await fetch('/api/agent/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        sessionId: currentSessionId,
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // 移除加载提示
+                document.getElementById('loading')?.remove();
+                
+                if (data.success) {
+                    currentSessionId = data.sessionId;
+                    document.getElementById('sessionId').innerText = 
+                        `会话ID: ${currentSessionId}`;
+                    
+                    addMessage('assistant', data.answer);
+                } else {
+                    addSystemMessage('错误: ' + data.message);
+                }
+                
+            } catch (error) {
+                document.getElementById('loading')?.remove();
+                addSystemMessage('请求失败: ' + error);
+            }
+        }
+        
+        function newSession() {
+            currentSessionId = '';
+            document.getElementById('chatBox').innerHTML = '';
+            document.getElementById('sessionId').innerText = '';
+            document.getElementById('toolLog').innerHTML = '暂无记录';
+            toolCallCount = 0;
+            addSystemMessage('新会话已创建');
+        }
+        
+        function useExample(example) {
+            document.getElementById('messageInput').value = example;
+            sendMessage();
+        }
+        
+        // 初始欢迎消息
+        newSession();
+        addSystemMessage('欢迎使用Agent测试！你可以问我数学计算、天气查询、创建工单等。');
+    </script>
+</body>
+</html>

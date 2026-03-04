@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>RAG知识库测试</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .container { display: flex; gap: 20px; }
+        .left { flex: 1; }
+        .right { flex: 1; }
+        .upload-box { border: 2px dashed #ccc; padding: 20px; text-align: center; margin-bottom: 20px; }
+        #messages { border: 1px solid #ccc; height: 400px; overflow-y: auto; padding: 10px; margin-bottom: 10px; }
+        .user { color: #0066cc; text-align: right; margin: 5px; padding: 5px; background-color: #e6f2ff; border-radius: 5px; }
+        .ai { color: #009933; margin: 5px; padding: 5px; background-color: #e6ffe6; border-radius: 5px; }
+        .system { color: #666; font-style: italic; text-align: center; margin: 5px; padding: 5px; background-color: #f0f0f0; border-radius: 5px; }
+        .doc-chunk { background-color: #f5f5f5; padding: 10px; margin: 5px 0; border-left: 3px solid #4CAF50; font-size: 0.9em; }
+        .stats { background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin-top: 20px; }
+        button { padding: 8px 15px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        input[type=text] { width: 80%; padding: 8px; }
+    </style>
+</head>
+<body>
+    <h2>📚 RAG知识库测试</h2>
+    
+    <div class="container">
+        <div class="left">
+            <h3>1. 上传文档</h3>
+            <div class="upload-box">
+                <input type="file" id="fileInput" accept=".txt,.pdf">
+                <button onclick="uploadFile()">上传</button>
+                <div id="uploadStatus"></div>
+            </div>
+            
+            <h3>2. 知识库状态</h3>
+            <div class="stats">
+                <div>文档块数量: <span id="chunkCount">0</span></div>
+                <div>文档数量: <span id="docCount">0</span></div>
+                <button onclick="refreshStats()">刷新统计</button>
+            </div>
+            
+            <h3>3. 测试搜索</h3>
+            <div>
+                <input type="text" id="searchQuery" placeholder="输入搜索关键词">
+                <button onclick="searchDocs()">搜索</button>
+            </div>
+            <div id="searchResults"></div>
+        </div>
+        
+        <div class="right">
+            <h3>4. 基于知识库的对话</h3>
+            <div id="messages"></div>
+            <div>
+                <input type="text" id="messageInput" placeholder="输入问题..." style="width: 70%;">
+                <button onclick="sendMessage()">发送</button>
+            </div>
+            <div>
+                <input type="checkbox" id="useRAG" checked> <label for="useRAG">启用RAG（基于知识库）</label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = '';
+        
+        // 上传文件
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            document.getElementById('uploadStatus').innerText = '上传中...';
+            
+            try {
+                const response = await fetch('/api/document/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('uploadStatus').innerHTML = 
+                        '✅ 上传成功: ' + data.fileName;
+                    refreshStats();
+                } else {
+                    document.getElementById('uploadStatus').innerHTML = 
+                        '❌ 失败: ' + data.message;
+                }
+            } catch (error) {
+                document.getElementById('uploadStatus').innerHTML = '❌ 上传失败: ' + error;
+            }
+        }
+        
+        // 刷新统计
+        async function refreshStats() {
+            try {
+                const response = await fetch('/api/document/stats');
+                const data = await response.json();
+                
+                document.getElementById('chunkCount').innerText = data.totalChunks || 0;
+                document.getElementById('docCount').innerText = data.totalDocuments || 0;
+            } catch (error) {
+                console.error('获取统计失败', error);
+            }
+        }
+        
+        // 搜索文档
+        async function searchDocs() {
+            const query = document.getElementById('searchQuery').value;
+            if (!query) return;
+            
+            try {
+                const response = await fetch(`/api/document/search?query=${encodeURIComponent(query)}&topK=3`);
+                const data = await response.json();
+                
+                let html = '<h4>搜索结果：</h4>';
+                if (data.results && data.results.length > 0) {
+                    data.results.forEach((doc, i) => {
+                        html += `<div class="doc-chunk">
+                            <strong>[${i+1}] 来自: ${doc.documentName}</strong><br>
+                            ${doc.content.substring(0, 200)}...
+                        </div>`;
+                    });
+                } else {
+                    html += '<p>未找到相关结果</p>';
+                }
+                
+                document.getElementById('searchResults').innerHTML = html;
+            } catch (error) {
+                console.error('搜索失败', error);
+            }
+        }
+        
+        // 发送消息
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const useRAG = document.getElementById('useRAG').checked;
+            
+            addMessage('user', message);
+            input.value = '';
+            
+            // 如果启用RAG，先显示知识库检索结果
+            if (useRAG) {
+                try {
+                    const searchResponse = await fetch(`/api/document/search?query=${encodeURIComponent(message)}&topK=2`);
+                    const searchData = await searchResponse.json();
+                    
+                    if (searchData.results && searchData.results.length > 0) {
+                        let contextMsg = '📚 找到相关文档：\n';
+                        searchData.results.forEach((doc, i) => {
+                            contextMsg += `\n[${i+1}] ${doc.documentName}: ${doc.content.substring(0, 100)}...`;
+                        });
+                        addMessage('system', contextMsg);
+                    }
+                } catch (error) {
+                    console.error('搜索失败', error);
+                }
+            }
+            
+            // 发送到AI
+            try {
+                const response = await fetch('/api/ai/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        sessionId: currentSessionId,
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                currentSessionId = data.sessionId;
+                addMessage('ai', data.answer);
+                
+            } catch (error) {
+                addMessage('system', '错误: ' + error);
+            }
+        }
+        
+        function addMessage(role, content) {
+            const div = document.createElement('div');
+            div.className = role;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${role === 'user' ? '我' : role === 'ai' ? 'AI' : '系统'}: ${content}`;
+            document.getElementById('messages').appendChild(div);
+            document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        }
+        
+        // 初始加载统计
+        refreshStats();
+    </script>
+</body>
+</html>
